@@ -1,0 +1,13 @@
+name: controlv2
+title: ControlV2
+username: hcyate
+account: hcyate
+server: Analitica
+hostUrl: https://analitica.racafe.com/__api__
+appId: 151
+bundleId: 34560
+url: https://analitica.racafe.com/content/f2895489-fe1b-4cfa-8949-97b235b86cf2/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+ignoredFiles: data/read.me
