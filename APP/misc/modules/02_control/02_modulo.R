@@ -158,6 +158,10 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       .accion_pendiente(list(tipo = "actualizar", guid = guid_sel, fila = fila))
       showModal(racafeForms::racafeModal(
         tags$p(fila$Titulo[1]),
+        if (stringr::str_to_upper(GRUPO_ADMIN) %in% stringr::str_to_upper(session$groups) &&
+            isTRUE(tolower(tools::file_ext(fila$RutaScript[[1]])) == "r")) {
+          .diagnostico_entorno_r(fila$RutaScript[[1]])
+        },
         title = "¿Actualizar esta app?",
         size = "aviso",
         footer = racafeForms::racafeModalFooter(
