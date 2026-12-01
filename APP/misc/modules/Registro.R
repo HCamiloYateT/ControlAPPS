@@ -2,8 +2,8 @@ RegistroUI <- function(id) {
   ns <- NS(id)
   bs4TabItem(
     tabName = "TablaGeneral",
-    racafeShiny::racafeCollapsible(
-      ns("formulario_registro"), "Registro de Aplicación", open = TRUE,
+    racafeForms::racafeCard(
+      title = "Registro de Aplicación",
       racafeForms::racafeInputSelect("guid", "Aplicación", choices = character(), empty = FALSE,
                                      placeholder = "Seleccione por GUID o título…", uppercase = FALSE, ns = ns),
       fluidRow(
@@ -23,10 +23,13 @@ RegistroUI <- function(id) {
         racafeForms::racafeButton("agregar_registro", "Añadir", icon = "plus", ns = ns)
       ))
     ),
-    racafeShiny::racafeCollapsible(
-      ns("tabla_registro"), "Aplicaciones con Control",
-      tags$div(class = "controlapps-vancouver controlapps-registro",
-               racafeModulos::TablaVancouverUI(ns("tbl_registros")))
+    racafeForms::racafeCard(
+      title = NULL,
+      racafeShiny::racafeCollapsible(
+        ns("tabla_registro"), "Aplicaciones con Control", open = FALSE,
+        tags$div(class = "controlapps-vancouver controlapps-registro",
+                 racafeModulos::TablaVancouverUI(ns("tbl_registros")))
+      )
     )
   )
 }
