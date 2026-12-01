@@ -5,7 +5,7 @@ function(input, output, session) {
     if (is.null(session$user)) "HCYATE" else stringr::str_to_upper(session$user)
   })
   grupo <- reactive({
-    if (is.null(session$group)) GRUPO_ADMIN else stringr::str_to_upper(session$group)
+    if (is.null(session$groups)) GRUPO_ADMIN else stringr::str_to_upper(session$groups)
   })
   .es_admin <- isolate(grupo()) == stringr::str_to_upper(GRUPO_ADMIN)
 
