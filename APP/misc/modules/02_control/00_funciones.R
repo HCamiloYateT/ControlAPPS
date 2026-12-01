@@ -95,3 +95,45 @@
   if (length(status) != 1L || is.na(status)) return("El proceso terminó sin devolver un código de salida.")
   sprintf("El proceso terminó con código %s. El DataPrep no dejó un diagnóstico en stderr.", status)
 }
+
+# Mostrar rutas candidatas y presencia de variables, sin leer el contenido de los archivos.
+.diagnostico_entorno_r <- function(ruta) {
+  directorio <- dirname(normalizePath(ruta, mustWork = FALSE))
+  completar_ruta <- function(archivo) {
+    archivo <- path.expand(archivo)
+    if (startsWith(archivo, "/")) archivo else file.path(directorio, archivo)
+  }
+  archivo_sitio <- Sys.getenv("R_ENVIRON")
+  archivo_usuario <- Sys.getenv("R_ENVIRON_USER")
+  proyecto <- file.path(directorio, ".Renviron")
+  usuario <- path.expand("~/.Renviron")
+  sitio <- if (nzchar(archivo_sitio)) completar_ruta(archivo_sitio) else file.path(R.home("etc"), "Renviron.site")
+  candidato <- if (nzchar(archivo_usuario)) {
+    completar_ruta(archivo_usuario)
+  } else if (file.exists(proyecto)) {
+    proyecto
+  } else {
+    usuario
+  }
+  mostrar_archivo <- function(archivo) {
+    estado <- if (file.exists(archivo) && file.access(archivo, 4L) == 0L) "legible" else "no disponible"
+    tags$dd(tags$code(archivo), paste("·", estado))
+  }
+  variables <- c("MS_TENANT_ID", "MS_CLIENT_ID", "MS_CLIENT_SECRET")
+
+  tags$details(
+    tags$summary("Diagnóstico de variables de entorno"),
+    tags$p("El proceso hereda las variables de ControlAPPS. R puede leer estos archivos al arrancar."),
+    tags$dl(
+      tags$dt("Directorio inicial del DataPrep"), tags$dd(tags$code(directorio)),
+      tags$dt("Archivo de sitio previsto"), mostrar_archivo(sitio),
+      tags$dt("Archivo de usuario previsto"), mostrar_archivo(candidato)
+    ),
+    tags$p("Presencia en ControlAPPS antes de iniciar el DataPrep"),
+    tags$ul(lapply(variables, function(variable) {
+      estado <- if (nzchar(Sys.getenv(variable))) "presente" else "ausente"
+      tags$li(tags$code(variable), paste("·", estado))
+    })),
+    tags$p("La presencia de una variable heredada no identifica el archivo ni confirma su valor en el proceso hijo.")
+  )
+}

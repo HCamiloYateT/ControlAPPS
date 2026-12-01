@@ -4232,10 +4232,10 @@
       "checksum": "07f93df3657bdcb3e672136b0a6ebe5c"
     },
     "misc/modules/02_control/00_funciones.R": {
-      "checksum": "56d77ce758f792376457061dfdf1783a"
+      "checksum": "c5b3731cd45d54a59ab5b7507901dc04"
     },
     "misc/modules/02_control/02_modulo.R": {
-      "checksum": "f1932c0a7a0978e7ece533ccc372aef3"
+      "checksum": "a8d3db99637ddc1ca23668e1a1098424"
     },
     "misc/ui/body.R": {
       "checksum": "55937defdf7b913a3b670db74387f648"
