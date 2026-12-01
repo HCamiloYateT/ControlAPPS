@@ -24,8 +24,3 @@ preloader_actualizar <- list(
   },
   color = "transparent"
   )
-
-preloader_calculando <- list(
-  html  = .preloader_html(texto = "Calculando ...", spinner_class = "spinner-border preloader-spinner-calculando"),
-  color = "transparent"
-  )

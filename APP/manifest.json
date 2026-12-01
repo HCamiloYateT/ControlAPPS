@@ -4204,9 +4204,6 @@
     }
   },
   "files": {
-    "data/read.me": {
-      "checksum": "dec887654acb2c87d3c3e11b13d02a2e"
-    },
     "global.R": {
       "checksum": "a5b26b250bd449c90c2543bc4defc3c7"
     },
@@ -4240,9 +4237,6 @@
     "misc/ui/body.R": {
       "checksum": "55937defdf7b913a3b670db74387f648"
     },
-    "misc/ui/controlbar.R": {
-      "checksum": "a002318ddcae2057f9592be6db3e928a"
-    },
     "misc/ui/footer.R": {
       "checksum": "79d983ffa5e0a5548285fabb7818e5e1"
     },
@@ -4250,7 +4244,7 @@
       "checksum": "2c8bb1c125ee0546761009ac195abd89"
     },
     "misc/ui/preloader.R": {
-      "checksum": "bcc0c9e9ad2d1952d3c822e70ff693c4"
+      "checksum": "1203eec7d8cfcf4ccb3a1cd7e37901a8"
     },
     "misc/ui/sidebar.R": {
       "checksum": "bc3e43a70b7de1870c94926739beb5a9"

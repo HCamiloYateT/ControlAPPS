@@ -1,0 +1,4 @@
+.Renviron
+.Renviron.local
+.env
+.env.local

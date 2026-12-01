@@ -1,4 +1,6 @@
 .Rhistory
+.Renviron
+.Renviron.*
 .RData
 .Rproj.user/
 .venv/
@@ -10,6 +12,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+/APP/rsconnect/
+/APP/data/data.RData
 data/private/
 storage/
 evidencias/
