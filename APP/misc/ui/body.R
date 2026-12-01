@@ -1,7 +1,8 @@
 body <- bs4DashBody(
-  includeCSS("https://raw.githubusercontent.com/HCamiloYateT/Compartido/refs/heads/main/Styles/style.css"),
+  includeCSS(paste0(URL_RECURSOS_COMPARTIDOS, "/Styles/style.css")),
+  includeCSS(paste0(URL_RECURSOS_COMPARTIDOS, "/Styles/controlapps.css")),
+  includeScript(paste0(URL_RECURSOS_COMPARTIDOS, "/Scripts/shiny-row-actions.js")),
   racafeForms::racafeFormsDependencies(),
-  tags$head(tags$link(rel = "stylesheet", href = "tabla-vancouver.css")),
   use_waiter(),
   useShinyjs(),
   bs4TabItems(

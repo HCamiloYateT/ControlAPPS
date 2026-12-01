@@ -35,12 +35,10 @@ function(input, output, session) {
   
   # Header ----
   output$user <- renderUI({
-    racafeShiny::FormatearTexto(HTML(usuario()), negrita = TRUE, tamano_pct = 0.75,
-                                alineacion = "center", color = "#999")
+    tags$span(class = "controlapps-sesion-identidad", usuario())
   })
   output$group <- renderUI({
-    racafeShiny::FormatearTexto(HTML(grupo()), negrita = TRUE, tamano_pct = 0.75,
-                                alineacion = "center", color = "#999")
+    tags$span(class = "controlapps-sesion-identidad", grupo())
   })
   
   # Modulos ----

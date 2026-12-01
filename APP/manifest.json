@@ -4211,10 +4211,10 @@
       "checksum": "a5b26b250bd449c90c2543bc4defc3c7"
     },
     "misc/compartido/00_funciones.R": {
-      "checksum": "7dacca43b610ccde1d56e6af54facd2c"
+      "checksum": "58155590fa30cbe10cfe193c9d504004"
     },
     "misc/config/00_constantes.R": {
-      "checksum": "c76b252ccde1608b249c489a6974a707"
+      "checksum": "680564b4ee9d834f314ba29f55b38975"
     },
     "misc/config/00_funciones.R": {
       "checksum": "ecf44b6f3fa57a2a3ce56c2a1717c6c1"
@@ -4238,16 +4238,16 @@
       "checksum": "c9288134fb5f7ad61270d5f4a9631641"
     },
     "misc/ui/body.R": {
-      "checksum": "6df4ba8f1d11e524d533cd0c9b132b26"
+      "checksum": "55937defdf7b913a3b670db74387f648"
     },
     "misc/ui/controlbar.R": {
       "checksum": "a002318ddcae2057f9592be6db3e928a"
     },
     "misc/ui/footer.R": {
-      "checksum": "c4e84e8d64a50cc565b2cd452204fd31"
+      "checksum": "79d983ffa5e0a5548285fabb7818e5e1"
     },
     "misc/ui/header.R": {
-      "checksum": "63cc91cbfdd4d57b37d994f109cfe0b6"
+      "checksum": "2c8bb1c125ee0546761009ac195abd89"
     },
     "misc/ui/preloader.R": {
       "checksum": "aafe57e8c0507273c754fcfb0f3a3e90"
@@ -4256,13 +4256,10 @@
       "checksum": "bc3e43a70b7de1870c94926739beb5a9"
     },
     "server.R": {
-      "checksum": "58f050a84f249a772f13a3d602ffab4a"
+      "checksum": "14d034694c4228ec3b500512038b6179"
     },
     "ui.R": {
       "checksum": "9d5dd55d21c1f71dbc6e879216190e96"
-    },
-    "www/tabla-vancouver.css": {
-      "checksum": "03769df3776227ab19c02a6a904d9047"
     }
   },
   "users": null
