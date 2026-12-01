@@ -4229,13 +4229,13 @@
       "checksum": "485d20f531aeb1740297bcd40b2212f1"
     },
     "misc/modules/02_control/00_constantes.R": {
-      "checksum": "456a05f05c24b75f830ed114f0857ec2"
+      "checksum": "07f93df3657bdcb3e672136b0a6ebe5c"
     },
     "misc/modules/02_control/00_funciones.R": {
-      "checksum": "17ac49c697d0a92a2356880b31c6fae5"
+      "checksum": "56d77ce758f792376457061dfdf1783a"
     },
     "misc/modules/02_control/02_modulo.R": {
-      "checksum": "9396c4e7c616dc0baa41bc4e776672a0"
+      "checksum": "f1932c0a7a0978e7ece533ccc372aef3"
     },
     "misc/ui/body.R": {
       "checksum": "55937defdf7b913a3b670db74387f648"
