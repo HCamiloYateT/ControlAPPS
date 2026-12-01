@@ -18,9 +18,16 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
     .contenido_previo <- reactiveVal(NULL)
     .titulo_activo    <- reactiveVal(NULL)
     .inicio_proceso   <- reactiveVal(NULL)
-    .log_lines        <- reactiveVal(character())
+    .stderr           <- reactiveVal("")
+    .segundos_mostrados <- reactiveVal(NULL)
     .accion_pendiente <- reactiveVal(NULL)
     
+    directorio <- Sys.getenv("CONTROLAPPS_DURACIONES_DIR", unset = tools::R_user_dir("ControlAPPS", "data"))
+    archivos_duracion <- function() list.files(directorio, pattern = "\\.rds$", full.names = TRUE)
+    duraciones <- reactivePoll(5000, session,
+                               checkFunc = function() file.info(archivos_duracion())[, "mtime", drop = FALSE],
+                               valueFunc = function() .leer_duraciones(archivos_duracion()))
+
     # Tabla ----
     df_ejecucion <- reactive({
       trigger_apps()
@@ -47,6 +54,7 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
         df$UltimaActualizacion <- rep(NA_character_, nrow(df))
       }
       
+      df$DuracionActualizacion <- .formato_duracion(duraciones()[as.character(df$guid)])
       df$Acciones <- rep("", nrow(df))
       df
     })
@@ -82,6 +90,7 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       } else {
         "Rscript"
       }
+      inicio <- proc.time()[["elapsed"]]
       p <- tryCatch({
         ruta <- normalizePath(ruta, mustWork = TRUE)
         processx::process$new(cmd, args = ruta, wd = dirname(ruta),
@@ -95,8 +104,10 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       )
       if (is.null(p)) return(invisible(NULL))
       .proc(p); .contenido_previo(contenido); .titulo_activo(fila$Titulo[[1]])
-      .inicio_proceso(Sys.time()); .log_lines(character())
-      waiter_show(html = preloader_actualizar$html, color = preloader_actualizar$color)
+      .inicio_proceso(inicio)
+      .stderr("")
+      .segundos_mostrados(0)
+      waiter::waiter_show(html = preloader_actualizar$html(0), color = preloader_actualizar$color)
     }
     
     # Verificar app: toggle valid del dia ----
@@ -196,39 +207,45 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
     observe({
       p <- .proc(); req(!is.null(p))
       invalidateLater(500, session)
-      nuevas <- tryCatch({
-        out    <- p$read_output()
-        err    <- p$read_error()
-        lineas <- c(
-          if (nzchar(out)) strsplit(out, "\n")[[1]] else character(),
-          if (nzchar(err)) paste0("[ERR] ", strsplit(err, "\n")[[1]]) else character()
-        )
-        lineas[nzchar(lineas)]
-      }, error = function(e) character())
-      if (length(nuevas) > 0L) .log_lines(c(.log_lines(), nuevas))
-      
-      if (!p$is_alive()) {
-        status   <- tryCatch(p$get_exit_status(), error = function(e) -1L)
-        titulo   <- .titulo_activo() %||% "la aplicación"
-        duracion <- round(as.numeric(difftime(Sys.time(), .inicio_proceso(), units = "secs")))
-        waiter_hide()
+      tryCatch(p$read_output(), error = function(e) NULL)
+      stderr <- tryCatch(p$read_error(), error = function(e) "")
+      if (nzchar(stderr)) {
+        registro <- paste0(isolate(.stderr()), stderr)
+        .stderr(substr(registro, max(1L, nchar(registro) - 16000L), nchar(registro)))
+      }
+
+      duracion <- floor(proc.time()[["elapsed"]] - .inicio_proceso())
+      if (p$is_alive()) {
+        if (!identical(duracion, isolate(.segundos_mostrados()))) {
+          waiter::waiter_update(html = preloader_actualizar$html(duracion))
+          .segundos_mostrados(duracion)
+        }
+      } else {
+        status <- tryCatch(p$get_exit_status(), error = function(e) NA_integer_)
+        titulo <- .titulo_activo() %||% "la aplicación"
+        waiter::waiter_hide()
         if (isTRUE(status == 0L)) {
           previo <- .contenido_previo()
-          estado <- .estado_despliegue(previo, .contenido_posit(previo$guid[[1]]))
-          mensaje <- switch(
-            estado,
-            desplegado = paste0("Posit Connect registra un nuevo despliegue de \"", titulo, "\"."),
-            sin_cambio = paste0("El DataPrep de \"", titulo, "\" terminó sin un nuevo despliegue del GUID esperado."),
-            sin_confirmacion = paste0("El DataPrep de \"", titulo, "\" terminó. No se pudo verificar Posit Connect.")
-          )
-          showNotification(mensaje, type = if (estado == "desplegado") "message" else "warning")
+          guid <- previo$guid[[1]]
+          estado <- .estado_despliegue(previo, .contenido_posit(guid))
+          if (estado == "desplegado") {
+            guardado <- .guardar_duracion(directorio, guid, duracion)
+            detalle <- if (!guardado) "La duración no se pudo guardar para mostrarla en la tabla."
+            racafeForms::racafeAlert(session, "Aplicación actualizada",
+                                     sprintf("%s se actualizó en %s.", titulo, .formato_duracion(duracion)),
+                                     type = "success", details = detalle)
+          } else {
+            mensaje <- switch(
+              estado,
+              sin_cambio = "El DataPrep terminó sin un nuevo despliegue del GUID esperado.",
+              sin_confirmacion = "El DataPrep terminó. No se pudo verificar el despliegue en Posit Connect."
+            )
+            showNotification(paste(titulo, mensaje), type = "warning")
+          }
         } else {
-          ult_err <- tail(grep("^\\[ERR\\]", .log_lines(), value = TRUE), 1L)
-          detalle <- if (length(ult_err) > 0L) sub("^\\[ERR\\] ", "", ult_err)
-          else                       paste0("código de salida ", status)
+          detalle <- .detalle_dataprep(isolate(.stderr()), status)
           showNotification(
-            paste0("Error al actualizar la app \"", titulo, "\": ", detalle,
-                   " (", duracion, " segundos)"),
+            sprintf("Error al actualizar «%s» en %s: %s", titulo, .formato_duracion(duracion), detalle),
             type = "error", duration = NULL
           )
         }
@@ -243,9 +260,9 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
     racafeModulos::TablaVancouverServer(
       id = "tbl_ejecucion",
       data = df_ejecucion,
-      columnas = c("Titulo", "Descripcion", "Link", "UltimaActualizacion", "Acciones"),
+      columnas = c("Titulo", "Descripcion", "Link", "UltimaActualizacion", "DuracionActualizacion", "Acciones"),
       col_labels = list(Titulo = "Título", Descripcion = "Descripción", Link = "Enlace",
-                        UltimaActualizacion = "Última actualización"),
+                        UltimaActualizacion = "Última actualización", DuracionActualizacion = "Duración desde ControlAPPS"),
       col_specs = list(
         Link = list(cell = function(url, i) .enlace_app(url, df_ejecucion()$Titulo[[i]])),
         Acciones = list(align = "right", cell = function(valor, i) {

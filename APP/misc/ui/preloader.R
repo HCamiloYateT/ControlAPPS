@@ -16,7 +16,10 @@ preloader_inicio <- list(
   )
 
 preloader_actualizar <- list(
-  html  = .preloader_html(texto = "Actualizando ...", spinner_class = "spinner-grow preloader-spinner-actualizar"),
+  html = function(segundos) {
+    .preloader_html(texto = sprintf("Actualizando · %02d:%02d", segundos %/% 60, segundos %% 60),
+                    spinner_class = "spinner-grow preloader-spinner-actualizar")
+  },
   color = "transparent"
   )
 
