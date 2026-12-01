@@ -23,13 +23,16 @@ RegistroUI <- function(id) {
         racafeForms::racafeButton("agregar_registro", "Añadir", icon = "plus", ns = ns)
       ))
     ),
-    racafeForms::racafeCard(
-      title = NULL,
-      racafeShiny::racafeCollapsible(
-        ns("tabla_registro"), "Aplicaciones con Control", open = FALSE,
-        tags$div(class = "controlapps-vancouver controlapps-registro",
-                 racafeModulos::TablaVancouverUI(ns("tbl_registros")))
-      )
+    htmltools::tagAppendAttributes(
+      racafeForms::racafeCard(
+        title = NULL,
+        racafeShiny::racafeCollapsible(
+          ns("tabla_registro"), "Aplicaciones con Control", open = FALSE,
+          tags$div(class = "controlapps-vancouver controlapps-registro",
+                   racafeModulos::TablaVancouverUI(ns("tbl_registros")))
+        )
+      ),
+      class = "controlapps-registro-tabla"
     )
   )
 }
