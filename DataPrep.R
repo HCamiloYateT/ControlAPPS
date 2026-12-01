@@ -1,3 +1,10 @@
+# Destino de PortalApps en Posit Connect ----
+guid_portal <- "13f1f96f-4784-4455-bf7c-d7969919a1c9"
+guid_solicitado <- Sys.getenv("CONTROLAPPS_TARGET_GUID")
+if (nzchar(guid_solicitado) && !identical(guid_solicitado, guid_portal)) {
+  stop("Este DataPrep publica PortalApps. El GUID solicitado no corresponde a PortalApps.", call. = FALSE)
+}
+
 tictoc::tic("Actualizacion")
 print(paste0("*********** ", Sys.time(), " ***********"))
 setwd("/home/compartido/APP/1_Analitica/PortalApps/")
@@ -364,7 +371,7 @@ if (identical(hash_actual, hash_previo)) {
         invisible(
           capture.output({
             client %>%
-              deploy(bundle, guid = "13f1f96f-4784-4455-bf7c-d7969919a1c9") %>%
+              deploy(bundle, guid = guid_portal) %>%
               poll_task()
           })
         )
@@ -378,7 +385,7 @@ if (identical(hash_actual, hash_previo)) {
     cli_alert_success("Publicación completada correctamente.")
   }, error = function(e) {
     cli_alert_danger("Error en la publicación:")
-    message(e)
+    stop(e)
   })
   
   rm(bundle, client)

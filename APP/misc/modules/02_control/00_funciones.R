@@ -15,3 +15,21 @@
   resultado[is.na(fecha)] <- NA_character_
   resultado
 }
+
+# Comparar el despliegue del mismo GUID antes y después del DataPrep.
+.estado_despliegue <- function(anterior, actual) {
+  if (is.null(actual) || !identical(anterior$guid, actual$guid) ||
+      !"last_deployed_time" %in% names(actual)) return("sin_confirmacion")
+  antes <- lubridate::as_datetime(anterior$last_deployed_time, tz = "UTC")
+  despues <- lubridate::as_datetime(actual$last_deployed_time, tz = "UTC")
+  if (length(despues) != 1L || is.na(despues)) return("sin_cambio")
+  if (length(antes) == 1L && (is.na(antes) || despues > antes)) return("desplegado")
+  "sin_cambio"
+}
+
+.asociacion_actualizacion <- function(registros, guid, ruta) {
+  filas <- which(registros$guid == guid)
+  if (length(filas) != 1L || !identical(as.character(registros$RutaScript[filas]), ruta)) return(FALSE)
+  rutas <- .rutas_registradas(registros$RutaScript)
+  !is.na(rutas[filas]) && sum(rutas == rutas[filas], na.rm = TRUE) == 1L
+}

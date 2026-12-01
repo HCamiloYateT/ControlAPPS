@@ -4211,31 +4211,31 @@
       "checksum": "a5b26b250bd449c90c2543bc4defc3c7"
     },
     "misc/compartido/00_funciones.R": {
-      "checksum": "040bc69ace1f5e036b92a40f605b434d"
+      "checksum": "7dacca43b610ccde1d56e6af54facd2c"
     },
     "misc/config/00_constantes.R": {
       "checksum": "c76b252ccde1608b249c489a6974a707"
     },
     "misc/config/00_funciones.R": {
-      "checksum": "4f448870b46c5af2d550d19403ac18f9"
+      "checksum": "ecf44b6f3fa57a2a3ce56c2a1717c6c1"
     },
     "misc/modules/01_registro/00_constantes.R": {
       "checksum": "f5736949c8cf50646f0a8cdc33cb6a06"
     },
     "misc/modules/01_registro/00_funciones.R": {
-      "checksum": "2a9724ebb2e02a1151b9748fdf74d055"
+      "checksum": "1baf44c9f341f773fb370e07ca7ba153"
     },
     "misc/modules/01_registro/01_modulo.R": {
-      "checksum": "8f6f94119d2644fe67984b0b9ee94a7c"
+      "checksum": "25c931a6ffd0956051819a3ab840fc60"
     },
     "misc/modules/02_control/00_constantes.R": {
       "checksum": "456a05f05c24b75f830ed114f0857ec2"
     },
     "misc/modules/02_control/00_funciones.R": {
-      "checksum": "64a4f62321792dcd5995f1742162c95f"
+      "checksum": "1ad6b129ea8e64e9d129877e2a508716"
     },
     "misc/modules/02_control/02_modulo.R": {
-      "checksum": "6ac6d2390ac968af5f5d06a158877296"
+      "checksum": "c9288134fb5f7ad61270d5f4a9631641"
     },
     "misc/ui/body.R": {
       "checksum": "6df4ba8f1d11e524d533cd0c9b132b26"
@@ -4256,7 +4256,7 @@
       "checksum": "bc3e43a70b7de1870c94926739beb5a9"
     },
     "server.R": {
-      "checksum": "7859625036b4b63af4c4cdaaf2fb86ea"
+      "checksum": "58f050a84f249a772f13a3d602ffab4a"
     },
     "ui.R": {
       "checksum": "9d5dd55d21c1f71dbc6e879216190e96"

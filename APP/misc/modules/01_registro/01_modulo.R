@@ -66,39 +66,49 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
       if (is.null(fila)) return()
       updateTextInput(session, "APPtitle", value = fila$name  %||% "")
       updateTextInput(session, "Titulo",   value = fila$title %||% "")
-      updateTextInput(session, "Link",     value = stringr::str_replace(
-        fila$vanity_url %||% fila$content_url %||% "",
-        stringr::fixed(URL_CONNECT_INTERNA), URL_CONNECT_PUBLICA
-      ))
+      updateTextInput(session, "Link", value = .enlace_posit(fila$vanity_url, fila$content_url))
     })
     
     # Datos de APPS ----
     df_apps <- reactive({
       trigger_apps()
       df <- CargarDatos("CONTROLAPPS")
+      df$Link <- .enlaces_registrados(df, content_r())
       df$Acciones <- rep("", nrow(df))
       df
     })
     
     # Agregar Registro ----
     observeEvent(input$agregar_registro, {
+      guid <- trimws(input$guid %||% "")
+      contenido <- .content_idx()[[guid]]
+      if (is.null(contenido)) {
+        showNotification("Seleccione una aplicación disponible en Posit Connect.", type = "error")
+        return()
+      }
       nuevo <- tibble::tibble(
-        guid        = stringr::str_squish(input$guid        %||% ""),
-        APPtitle    = stringr::str_squish(input$APPtitle    %||% ""),
-        Titulo      = stringr::str_squish(input$Titulo      %||% ""),
-        Link        = stringr::str_squish(input$Link        %||% ""),
-        RutaScript  = stringr::str_squish(input$RutaScript  %||% ""),
+        guid        = guid,
+        APPtitle    = contenido$name[[1]],
+        Titulo      = contenido$title[[1]],
+        Link        = .enlace_posit(contenido$vanity_url, contenido$content_url),
+        RutaScript  = trimws(input$RutaScript %||% ""),
         Descripcion = stringr::str_squish(input$Descripcion %||% ""),
         Area        = stringr::str_squish(paste(input$Area  %||% "", collapse = ", "))
       )
-      if (any(!nzchar(unlist(nuevo)))) {
+      if (anyNA(nuevo) || any(!nzchar(unlist(nuevo)))) {
         showNotification("Todos los campos son obligatorios.", type = "error"); return()
       }
       error_ruta <- validar_ruta_script(nuevo$RutaScript)
       if (!is.null(error_ruta)) {
         showNotification(error_ruta, type = "error"); return()
       }
-      if (nuevo$RutaScript %in% df_apps()$RutaScript) {
+      nuevo$RutaScript <- normalizePath(nuevo$RutaScript, mustWork = TRUE)
+      registrados <- CargarDatos("CONTROLAPPS")
+      if (nuevo$guid %in% registrados$guid) {
+        showNotification("Esta aplicación ya está registrada.", type = "warning")
+        return()
+      }
+      if (.ruta_ya_registrada(nuevo$RutaScript, registrados)) {
         showNotification("Esta ruta de script ya está registrada.", type = "warning"); return()
       }
       AgregarDatos(nuevo, "CONTROLAPPS")
@@ -146,7 +156,7 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
     # Acciones de tabla ----
     .seleccionar_fila <- function(ruta) {
       req(is.character(ruta), length(ruta) == 1L)
-      fila <- dplyr::filter(df_apps(), RutaScript == ruta)
+      fila <- dplyr::filter(CargarDatos("CONTROLAPPS"), RutaScript == ruta)
       req(nrow(fila) == 1L)
       .fila_accion(fila)
       fila
@@ -185,13 +195,19 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
       fila <- .fila_accion(); req(fila)
       nuevo_titulo <- stringr::str_squish(input$edit_titulo %||% "")
       nuevo_desc   <- stringr::str_squish(input$edit_desc   %||% "")
-      nueva_ruta   <- stringr::str_squish(input$edit_ruta   %||% "")
+      nueva_ruta   <- trimws(input$edit_ruta %||% "")
       if (!nzchar(nuevo_desc) || !nzchar(nueva_ruta)) {
         showNotification("Descripción y ruta son obligatorios.", type = "error"); return()
       }
       error_ruta <- validar_ruta_script(nueva_ruta)
       if (!is.null(error_ruta)) {
         showNotification(error_ruta, type = "error"); return()
+      }
+      nueva_ruta <- normalizePath(nueva_ruta, mustWork = TRUE)
+      registrados <- CargarDatos("CONTROLAPPS")
+      if (.ruta_ya_registrada(nueva_ruta, registrados, ruta_anterior = fila$RutaScript[[1]])) {
+        showNotification("Esta ruta de script ya está registrada.", type = "warning")
+        return()
       }
       df_editado <- tibble::tibble(
         guid        = fila$guid[[1]],

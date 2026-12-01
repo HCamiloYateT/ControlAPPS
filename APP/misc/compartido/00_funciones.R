@@ -46,3 +46,20 @@ EliminarDatos <- function(tabla, llaves, bd = Sys.getenv("DB_NAME")) {
   # El evento transmite la clave de la fila y evita IDs duplicados en la tabla.
   htmltools::tagQuery(boton)$removeAttrs("id")$removeClass("action-button")$addAttrs(onclick = evento)$allTags()
 }
+
+# Validación de scripts ----
+# Valida que la ruta de un script exista y tenga extension .R o .py
+validar_ruta_script <- function(ruta) {
+  if (length(ruta) != 1L || is.na(ruta) || !nzchar(ruta)) return("La ruta del script es obligatoria.")
+  if (!grepl("\\.(r|py)$", ruta, ignore.case = TRUE)) return("El script debe tener extensión .R o .py.")
+  if (!file.exists(ruta) || dir.exists(ruta)) return(paste0("El archivo no existe: ", ruta))
+  if (file.access(ruta, 4L) != 0L) return(paste0("No se puede leer el script: ", ruta))
+  NULL
+}
+
+.rutas_registradas <- function(rutas) {
+  vapply(rutas, function(ruta) {
+    if (is.na(ruta) || !nzchar(ruta)) return(NA_character_)
+    normalizePath(ruta, mustWork = FALSE)
+  }, character(1), USE.NAMES = FALSE)
+}
