@@ -54,7 +54,7 @@
   vapply(seq_along(indices), function(i) {
     indice <- indices[[i]]
     if (is.na(indice)) return(as.character(registros$Link[[i]]))
-    enlace <- .enlace_posit(contenido$vanity_url[indice], contenido$content_url[indice])
+    enlace <- .enlace_posit(contenido[["vanity_url"]][indice], contenido$content_url[indice])
     if (nzchar(enlace)) enlace else as.character(registros$Link[[i]])
   }, character(1))
 }

@@ -66,7 +66,7 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
       if (is.null(fila)) return()
       updateTextInput(session, "APPtitle", value = fila$name  %||% "")
       updateTextInput(session, "Titulo",   value = fila$title %||% "")
-      updateTextInput(session, "Link", value = .enlace_posit(fila$vanity_url, fila$content_url))
+      updateTextInput(session, "Link", value = .enlace_posit(fila[["vanity_url"]], fila$content_url))
     })
     
     # Datos de APPS ----
@@ -90,7 +90,7 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
         guid        = guid,
         APPtitle    = contenido$name[[1]],
         Titulo      = contenido$title[[1]],
-        Link        = .enlace_posit(contenido$vanity_url, contenido$content_url),
+        Link        = .enlace_posit(contenido[["vanity_url"]], contenido$content_url),
         RutaScript  = trimws(input$RutaScript %||% ""),
         Descripcion = stringr::str_squish(input$Descripcion %||% ""),
         Area        = stringr::str_squish(paste(input$Area  %||% "", collapse = ", "))

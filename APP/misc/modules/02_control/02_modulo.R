@@ -103,11 +103,12 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
         }
       )
       if (is.null(p)) return(invisible(NULL))
-      .proc(p); .contenido_previo(contenido); .titulo_activo(fila$Titulo[[1]])
+      titulo <- fila$Titulo[[1]]
+      .proc(p); .contenido_previo(contenido); .titulo_activo(titulo)
       .inicio_proceso(inicio)
       .stderr("")
       .segundos_mostrados(0)
-      waiter::waiter_show(html = preloader_actualizar$html(0), color = preloader_actualizar$color)
+      waiter::waiter_show(html = preloader_actualizar$html(titulo, 0), color = preloader_actualizar$color)
     }
     
     # Verificar app: toggle valid del dia ----
@@ -217,7 +218,7 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       duracion <- floor(proc.time()[["elapsed"]] - .inicio_proceso())
       if (p$is_alive()) {
         if (!identical(duracion, isolate(.segundos_mostrados()))) {
-          waiter::waiter_update(html = preloader_actualizar$html(duracion))
+          waiter::waiter_update(html = preloader_actualizar$html(.titulo_activo(), duracion))
           .segundos_mostrados(duracion)
         }
       } else {
@@ -262,7 +263,7 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       data = df_ejecucion,
       columnas = c("Titulo", "Descripcion", "Link", "UltimaActualizacion", "DuracionActualizacion", "Acciones"),
       col_labels = list(Titulo = "Título", Descripcion = "Descripción", Link = "Enlace",
-                        UltimaActualizacion = "Última actualización", DuracionActualizacion = "Duración desde ControlAPPS"),
+                        UltimaActualizacion = "Última actualización", DuracionActualizacion = "Duración última actualización"),
       col_specs = list(
         Link = list(cell = function(url, i) .enlace_app(url, df_ejecucion()$Titulo[[i]])),
         Acciones = list(align = "right", cell = function(valor, i) {
