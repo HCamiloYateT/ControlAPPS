@@ -2,42 +2,31 @@ RegistroUI <- function(id) {
   ns <- NS(id)
   bs4TabItem(
     tabName = "TablaGeneral",
-    fluidRow(
-      bs4Card(title = "Registro de Aplicación", status = "white", solidHeader = TRUE, width = 12,
-              shinyWidgets::pickerInput(ns("guid"), "GUID", choices = character(),
-                                        selected = character(), width = "100%",
-                                        options = shinyWidgets::pickerOptions(title = "Seleccione una aplicación…",
-                                                                               liveSearch = TRUE)),
-              fluidRow(
-                column(4, racafeForms::racafeInputText("APPtitle", "Nombre", readonly = TRUE, ns = ns)),
-                column(4, racafeForms::racafeInputText("Titulo", "Título", readonly = TRUE, ns = ns)),
-                column(4, racafeForms::racafeInputText("Link", "Enlace", readonly = TRUE, ns = ns))
-              ),
-              fluidRow(
-                column(4, racafeForms::racafeInputText("RutaScript", "Ruta", placeholder = "Ruta del script",
-                                                      required = TRUE, ns = ns)),
-                column(4, racafeForms::racafeInputText("Descripcion", "Descripción", required = TRUE, ns = ns)),
-                column(4, shinyWidgets::pickerInput(ns("Area"), "Área", choices = character(), multiple = TRUE,
-                                                    width = "100%",
-                                                    options = shinyWidgets::pickerOptions(
-                                                      title = "Seleccione un área…", liveSearch = TRUE)))
-              ),
-              racafeForms::racafeActionBar(right = tagList(
-                htmltools::tagAppendAttributes(
-                  racafeForms::racafeButton("limpiar_formulario", NULL, icon = "eraser", variant = "secondary",
-                                            title = "Limpiar", ns = ns), `aria-label` = "Limpiar"),
-                htmltools::tagAppendAttributes(
-                  racafeForms::racafeButton("agregar_registro", NULL, icon = "plus", title = "Agregar", ns = ns),
-                  `aria-label` = "Agregar")
-              ))
-      )
+    racafeShiny::racafeCollapsible(
+      ns("formulario_registro"), "Registro de Aplicación", open = TRUE,
+      racafeForms::racafeInputSelect("guid", "Aplicación", choices = character(), empty = FALSE,
+                                     placeholder = "Seleccione por GUID o título…", uppercase = FALSE, ns = ns),
+      fluidRow(
+        column(4, racafeForms::racafeInputText("APPtitle", "Nombre", readonly = TRUE, ns = ns)),
+        column(4, racafeForms::racafeInputText("Titulo", "Título", readonly = TRUE, ns = ns)),
+        column(4, racafeForms::racafeInputText("Link", "Enlace", readonly = TRUE, ns = ns))
+      ),
+      fluidRow(
+        column(4, racafeForms::racafeInputText("RutaScript", "Ruta", placeholder = "Ruta del script",
+                                              required = TRUE, ns = ns)),
+        column(4, racafeForms::racafeInputText("Descripcion", "Descripción", required = TRUE, ns = ns)),
+        column(4, racafeForms::racafeInputSelect("Area", "Área", choices = character(), multiple = TRUE,
+                                                empty_label = "Seleccione un área…", ns = ns))
+      ),
+      racafeForms::racafeActionBar(right = tagList(
+        racafeForms::racafeButton("limpiar_formulario", "Limpiar", icon = "eraser", variant = "secondary", ns = ns),
+        racafeForms::racafeButton("agregar_registro", "Añadir", icon = "plus", ns = ns)
+      ))
     ),
-    fluidRow(
-      bs4Card(title = "Aplicaciones con Control", status = "white", solidHeader = TRUE,
-              width = 12, collapsed = TRUE,
-              tags$div(class = "controlapps-vancouver controlapps-registro",
-                       racafeModulos::TablaVancouverUI(ns("tbl_registros")))
-      )
+    racafeShiny::racafeCollapsible(
+      ns("tabla_registro"), "Aplicaciones con Control",
+      tags$div(class = "controlapps-vancouver controlapps-registro",
+               racafeModulos::TablaVancouverUI(ns("tbl_registros")))
     )
   )
 }
@@ -54,14 +43,15 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
     
     # Formulario ----
     session$onFlushed(function() {
-      ct <- isolate(content_r())
+      apps <- isolate(.content_idx())
       gr <- isolate(groups_r())
-      shinyWidgets::updatePickerInput(session, "guid",
-                                      choices  = if (!is.null(ct)) stats::setNames(ct$guid, ct$guid) else character(),
-                                      selected = character())
-      shinyWidgets::updatePickerInput(session, "Area",
-                                      choices = if (!is.null(gr)) stats::setNames(gr$name, gr$name) else character(),
-                                      selected = character())
+      guids <- as.character(names(apps))
+      titulos <- vapply(apps, function(fila) fila$title[[1]], character(1))
+      opciones <- ifelse(is.na(titulos) | !nzchar(titulos), guids, paste(titulos, guids, sep = " · "))
+      racafeForms::racafeUpdateSelect(session, "guid", choices = stats::setNames(guids, opciones),
+                                     selected = character())
+      racafeForms::racafeUpdateSelect(session, "Area", choices = if (!is.null(gr)) gr$name else character(),
+                                     selected = character())
     }, once = TRUE)
     
     observeEvent(input$guid, {
@@ -114,8 +104,8 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
     # Limpiar formulario ----
     .limpiar <- function() {
       purrr::walk(.campos, ~ updateTextInput(session, .x, value = ""))
-      shinyWidgets::updatePickerInput(session, "guid", selected = character())
-      shinyWidgets::updatePickerInput(session, "Area", selected = character())
+      racafeForms::racafeUpdateSelect(session, "guid", selected = character())
+      racafeForms::racafeUpdateSelect(session, "Area", selected = character())
     }
     observeEvent(input$limpiar_formulario, .limpiar())
     
@@ -135,9 +125,9 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
             tags$span(class = "badge badge-light border controlapps-area", area)
           }))
         }),
-        Acciones = list(cell = function(valor, i) {
+        Acciones = list(align = "right", cell = function(valor, i) {
           ruta <- df_apps()$RutaScript[[i]]
-          racafeForms::racafeActionBar(wrap = FALSE, left = tagList(
+          racafeForms::racafeActionBar(wrap = FALSE, right = tagList(
             .boton_fila(ns("editar_fila"), ruta, "Editar", "pen", solo_icono = TRUE),
             .boton_fila(ns("eliminar_fila"), ruta, "Eliminar", "trash", "danger", solo_icono = TRUE)
           ))

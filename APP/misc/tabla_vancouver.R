@@ -16,14 +16,17 @@
 
 .fecha_actualizacion <- function(fecha) {
   zona <- "America/Bogota"
-  fecha <- lubridate::as_datetime(fecha, tz = "UTC")
-  dias <- c("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado")
+  if (!inherits(fecha, "POSIXt")) fecha <- lubridate::as_datetime(fecha, tz = "UTC")
+  dias <- c("Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado")
   meses <- c("enero", "febrero", "marzo", "abril", "mayo", "junio",
              "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
   dia <- as.integer(format(fecha, "%w", tz = zona)) + 1L
   mes <- as.integer(format(fecha, "%m", tz = zona))
-  resultado <- sprintf("%s, %s de %s de %s · %s", dias[dia], format(fecha, "%d", tz = zona),
-                       meses[mes], format(fecha, "%Y", tz = zona), format(fecha, "%H:%M", tz = zona))
+  hora <- as.integer(format(fecha, "%H", tz = zona))
+  periodo <- ifelse(hora < 12L, "am", "pm")
+  resultado <- sprintf("%s, %s de %s de %s · %02d:%s %s", dias[dia], format(fecha, "%d", tz = zona),
+                       meses[mes], format(fecha, "%Y", tz = zona), (hora - 1L) %% 12L + 1L,
+                       format(fecha, "%M", tz = zona), periodo)
   resultado[is.na(fecha)] <- NA_character_
   resultado
 }
