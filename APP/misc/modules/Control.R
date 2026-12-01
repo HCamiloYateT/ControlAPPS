@@ -2,11 +2,9 @@ ControlUI <- function(id) {
   ns <- NS(id)
   bs4TabItem(
     tabName = "Ejecucion",
-    fluidRow(
-      bs4Card(title = "Actualización de Aplicaciones", status = "white", solidHeader = TRUE,
-              width = 12,
-              tags$div(class = "controlapps-vancouver", racafeModulos::TablaVancouverUI(ns("tbl_ejecucion")))
-      )
+    racafeForms::racafeCard(
+      title = "Actualización de Aplicaciones",
+      tags$div(class = "controlapps-vancouver", racafeModulos::TablaVancouverUI(ns("tbl_ejecucion")))
     )
   )
 }
