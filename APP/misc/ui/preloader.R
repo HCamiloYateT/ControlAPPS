@@ -1,9 +1,10 @@
-.preloader_html <- function(texto, spinner_class) {
+.preloader_html <- function(texto, spinner_class, cronometro = NULL) {
   tagList(
     tags$div(class = "preloader-card",
              tags$img(src   = "https://raw.githubusercontent.com/HCamiloYateT/Compartido/refs/heads/main/img/logo2.png",
                       class = "preloader-logo"),
              tags$h3(texto, class = "preloader-texto"),
+             if (!is.null(cronometro)) tags$p(cronometro, class = "preloader-texto"),
              tags$div(class = paste(spinner_class, "preloader-spinner"),
                       role  = "status")
              )
@@ -16,9 +17,10 @@ preloader_inicio <- list(
   )
 
 preloader_actualizar <- list(
-  html = function(segundos) {
-    .preloader_html(texto = sprintf("Actualizando · %02d:%02d", segundos %/% 60, segundos %% 60),
-                    spinner_class = "spinner-grow preloader-spinner-actualizar")
+  html = function(titulo, segundos) {
+    .preloader_html(texto = paste("Actualizando:", titulo),
+                    spinner_class = "spinner-grow preloader-spinner-actualizar",
+                    cronometro = sprintf("%02d:%02d", segundos %/% 60, segundos %% 60))
   },
   color = "transparent"
   )

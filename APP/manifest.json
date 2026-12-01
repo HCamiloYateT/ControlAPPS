@@ -4217,7 +4217,7 @@
       "checksum": "680564b4ee9d834f314ba29f55b38975"
     },
     "misc/config/00_funciones.R": {
-      "checksum": "ecf44b6f3fa57a2a3ce56c2a1717c6c1"
+      "checksum": "d9a4599e60c0a81470d2818b2d5b0090"
     },
     "misc/modules/01_registro/00_constantes.R": {
       "checksum": "f5736949c8cf50646f0a8cdc33cb6a06"
@@ -4226,7 +4226,7 @@
       "checksum": "1baf44c9f341f773fb370e07ca7ba153"
     },
     "misc/modules/01_registro/01_modulo.R": {
-      "checksum": "25c931a6ffd0956051819a3ab840fc60"
+      "checksum": "485d20f531aeb1740297bcd40b2212f1"
     },
     "misc/modules/02_control/00_constantes.R": {
       "checksum": "456a05f05c24b75f830ed114f0857ec2"
@@ -4235,7 +4235,7 @@
       "checksum": "17ac49c697d0a92a2356880b31c6fae5"
     },
     "misc/modules/02_control/02_modulo.R": {
-      "checksum": "b7331cac8185e698aa0e79097991f029"
+      "checksum": "9396c4e7c616dc0baa41bc4e776672a0"
     },
     "misc/ui/body.R": {
       "checksum": "55937defdf7b913a3b670db74387f648"
@@ -4250,7 +4250,7 @@
       "checksum": "2c8bb1c125ee0546761009ac195abd89"
     },
     "misc/ui/preloader.R": {
-      "checksum": "3955db60f40c0ab1f6ac01cc304bdd94"
+      "checksum": "bcc0c9e9ad2d1952d3c822e70ff693c4"
     },
     "misc/ui/sidebar.R": {
       "checksum": "bc3e43a70b7de1870c94926739beb5a9"
