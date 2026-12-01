@@ -22,7 +22,9 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
     .segundos_mostrados <- reactiveVal(NULL)
     .accion_pendiente <- reactiveVal(NULL)
     
-    directorio <- Sys.getenv("CONTROLAPPS_DURACIONES_DIR", unset = tools::R_user_dir("ControlAPPS", "data"))
+    directorio <- Sys.getenv("CONTROLAPPS_DURACIONES_DIR", unset = RUTA_DURACIONES_CONTROL)
+    if (!nzchar(directorio)) directorio <- RUTA_DURACIONES_CONTROL
+    .recuperar_duraciones(directorio, tools::R_user_dir("ControlAPPS", "data"))
     archivos_duracion <- function() list.files(directorio, pattern = "\\.rds$", full.names = TRUE)
     duraciones <- reactivePoll(5000, session,
                                checkFunc = function() file.info(archivos_duracion())[, "mtime", drop = FALSE],

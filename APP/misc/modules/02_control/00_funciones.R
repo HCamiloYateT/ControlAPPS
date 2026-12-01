@@ -43,14 +43,17 @@
                  resto, ifelse(resto == 1, "segundo", "segundos")))
 }
 
-.guardar_duracion <- function(directorio, guid, segundos) {
+.guardar_duracion <- function(directorio, guid, segundos, reemplazar = TRUE) {
   if (!grepl("^[[:alnum:]-]+$", guid)) return(FALSE)
   tryCatch({
     if (!dir.exists(directorio)) dir.create(directorio, recursive = TRUE, mode = "0700", showWarnings = FALSE)
     temporal <- tempfile(tmpdir = directorio)
     on.exit(unlink(temporal), add = TRUE)
     saveRDS(segundos, temporal)
-    file.rename(temporal, file.path(directorio, paste0(guid, ".rds")))
+    destino <- file.path(directorio, paste0(guid, ".rds"))
+    if (reemplazar) return(file.rename(temporal, destino))
+    # Un enlace en el mismo directorio publica el RDS completo sin reemplazar un registro concurrente.
+    suppressWarnings(file.link(temporal, destino)) || file.exists(destino)
   }, error = function(e) {
     message("[WARN] No se pudo guardar la duración de actualización: ", conditionMessage(e))
     FALSE
@@ -63,6 +66,19 @@
     if (is.numeric(valor) && length(valor) == 1L && is.finite(valor) && valor >= 0) valor else NA_real_
   }, numeric(1), USE.NAMES = FALSE)
   stats::setNames(segundos, tools::file_path_sans_ext(basename(archivos)))
+}
+
+.recuperar_duraciones <- function(directorio, anterior) {
+  archivos <- list.files(anterior, pattern = "\\.rds$", full.names = TRUE)
+  pendientes <- archivos[!file.exists(file.path(directorio, basename(archivos)))]
+  if (!length(pendientes)) return(invisible(NULL))
+  duraciones <- .leer_duraciones(pendientes)
+  for (guid in names(duraciones)[!is.na(duraciones)]) {
+    if (!.guardar_duracion(directorio, guid, duraciones[[guid]], reemplazar = FALSE)) {
+      message("[WARN] No se pudo recuperar una duración en el directorio persistente.")
+    }
+  }
+  invisible(NULL)
 }
 
 .detalle_dataprep <- function(stderr, status) {
