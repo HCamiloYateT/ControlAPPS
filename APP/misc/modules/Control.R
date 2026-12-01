@@ -203,9 +203,9 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
                         UltimaActualizacion = "Última actualización"),
       col_specs = list(
         Link = list(cell = function(url, i) .enlace_app(url, df_ejecucion()$Titulo[[i]])),
-        Acciones = list(cell = function(valor, i) {
+        Acciones = list(align = "right", cell = function(valor, i) {
           guid <- df_ejecucion()$guid[[i]]
-          racafeForms::racafeActionBar(left = tagList(
+          racafeForms::racafeActionBar(right = tagList(
             .boton_fila(ns("verificar_fila"), guid, "Verificar", "check"),
             .boton_fila(ns("actualizar_fila"), guid, "Actualizar", "arrows-rotate", "primary")
           ))

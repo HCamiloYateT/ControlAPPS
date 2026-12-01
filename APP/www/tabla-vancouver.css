@@ -1,5 +1,5 @@
 .controlapps-vancouver .gt_table tbody > tr:nth-child(odd) > td {
-  background-color: #f5f6f7 !important;
+  background-color: #fafafa !important;
 }
 
 .controlapps-registro .gt_table {
@@ -22,9 +22,20 @@
 }
 
 .controlapps-registro .gt_table tbody > tr:nth-child(odd) > td:first-child {
-  background-color: #f5f6f7 !important;
+  background-color: #fafafa !important;
 }
 
 .controlapps-registro .controlapps-area + .controlapps-area {
   margin-left: .25rem;
+}
+
+.controlapps-vancouver .gt_table .rf-action-bar {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.controlapps-vancouver .gt_table .rf-actions-right {
+  flex-wrap: nowrap;
+  overflow: visible;
 }
