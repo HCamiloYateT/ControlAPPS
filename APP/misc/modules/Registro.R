@@ -7,26 +7,28 @@ RegistroUI <- function(id) {
               racafeShiny::ListaDesplegable(inputId = "guid", "GUID", choices = character(0),
                                             multiple = FALSE, ns = ns, selected = NULL),
               fluidRow(
-                column(4, shinyjs::disabled(textInput(ns("APPtitle"), "Nombre",  placeholder = "Se completa al seleccionar GUID"))),
-                column(4, shinyjs::disabled(textInput(ns("Titulo"),   "Título",  placeholder = "Se completa al seleccionar GUID"))),
-                column(4, shinyjs::disabled(textInput(ns("Link"),     "Link",    placeholder = "Se completa al seleccionar GUID")))
+                column(4, racafeForms::racafeInputText("APPtitle", "Nombre", readonly = TRUE, ns = ns)),
+                column(4, racafeForms::racafeInputText("Titulo", "Título", readonly = TRUE, ns = ns)),
+                column(4, racafeForms::racafeInputText("Link", "Enlace", readonly = TRUE, ns = ns))
               ),
               fluidRow(
-                column(4, textInput(ns("RutaScript"),  "Ruta",        placeholder = "Ruta del script")),
-                column(4, textInput(ns("Descripcion"), "Descripción", placeholder = "Ej: Reporte mensual de cartera")),
+                column(4, racafeForms::racafeInputText("RutaScript", "Ruta", placeholder = "Ruta del script",
+                                                      required = TRUE, ns = ns)),
+                column(4, racafeForms::racafeInputText("Descripcion", "Descripción", required = TRUE, ns = ns)),
                 column(4, racafeShiny::ListaDesplegable(inputId = "Area", "Área", choices = character(0),
                                                         multiple = TRUE, ns = ns, selected = NULL))
               ),
-              tags$div(style = "display:flex; gap:8px;",
-                       racafeShiny::Boton(ns("agregar_registro"),   "Agregar", icono = "plus",   align = "left", color_fondo = "#C0392B"),
-                       racafeShiny::Boton(ns("limpiar_formulario"), "Limpiar", icono = "eraser", align = "left", color_fondo = "#6C757D")
-              )
+              racafeForms::racafeActionBar(left = tagList(
+                racafeForms::racafeButton("agregar_registro", "Agregar", icon = "plus", ns = ns),
+                racafeForms::racafeButton("limpiar_formulario", "Limpiar", icon = "eraser",
+                                          variant = "secondary", ns = ns)
+              ))
       )
     ),
     fluidRow(
       bs4Card(title = "Aplicaciones con Control", status = "white", solidHeader = TRUE,
               width = 12, collapsed = TRUE,
-              racafeModulos::TablaReactable2UI(ns("tbl_registros"))
+              racafeModulos::TablaVancouverUI(ns("tbl_registros"))
       )
     )
   )
@@ -69,8 +71,7 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
     df_apps <- reactive({
       trigger_apps()
       df <- CargarDatos("CONTROLAPPS")
-      df$Editar   <- rep("btn", nrow(df))
-      df$Eliminar <- rep("btn", nrow(df))
+      df$Acciones <- rep("", nrow(df))
       df
     })
     
@@ -109,79 +110,64 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
     }
     observeEvent(input$limpiar_formulario, .limpiar())
     
-    # Tabla ----
-    tabla_registros <- racafeModulos::TablaReactable2(
-      id             = "tbl_registros",
-      data           = df_apps,
-      titulo         = "Registros",
-      id_col         = "guid",
-      modo_seleccion = "celda",
-      cols_activos   = c("Editar", "Eliminar"),
-      searchable     = TRUE,
-      sortable       = FALSE,
-      page_size      = 15L,
-      columnas       = NULL,
-      col_specs      = list(
-        Descripcion = reactable::colDef(name = "Descripción"),
-        Link = reactable::colDef(
-          name = "Link", html = TRUE, width = 90,
-          cell = function(value) {
-            if (is.na(value) || !nzchar(value)) return("\u2014")
-            as.character(tags$a(href = value, target = "_blank", rel = "noopener", "Abrir"))
-          }
-        ),
-        Editar = reactable::colDef(
-          name = "", html = TRUE, width = 50,
-          cell = function(value) {
-            as.character(tags$span(style = "cursor:pointer;color:#1D4ED8;", title = "Editar", icon("pen")))
-          }
-        ),
-        Eliminar = reactable::colDef(
-          name = "", html = TRUE, width = 50,
-          cell = function(value) {
-            as.character(tags$span(style = "cursor:pointer;color:#C0392B;", title = "Eliminar", icon("trash")))
-          }
-        )
-      )
+    # Tabla Vancouver ----
+    racafeModulos::TablaVancouverServer(
+      id = "tbl_registros",
+      data = df_apps,
+      col_labels = list(APPtitle = "Nombre", Titulo = "Título", Descripcion = "Descripción",
+                        Area = "Área", Link = "Enlace", RutaScript = "Ruta del script"),
+      col_specs = list(
+        Link = list(cell = function(url) .enlace_app(url, "Abrir")),
+        Acciones = list(cell = function(valor, i) {
+          ruta <- df_apps()$RutaScript[[i]]
+          racafeForms::racafeActionBar(left = tagList(
+            .boton_fila(ns("editar_fila"), ruta, "Editar", "pen"),
+            .boton_fila(ns("eliminar_fila"), ruta, "Eliminar", "trash", "danger")
+          ))
+        })
+      ),
+      sortable = FALSE,
+      nombre_archivo = "registro_aplicaciones"
     )
-    
-    # Acciones de tabla: Editar / Eliminar ----
-    observeEvent(tabla_registros$seleccion(), {
-      sel <- tabla_registros$seleccion()
-      req(sel)
-      .fila_accion(sel$fila)
-      
-      if (sel$col == "Editar") {
-        showModal(htmltools::tagAppendAttributes(
-          modalDialog(
-            title = "Editar Registro",
-            textInput(ns("edit_titulo"), "Título",      value = sel$fila$Titulo[[1]],     width = "100%"),
-            textInput(ns("edit_desc"),   "Descripción", value = sel$fila$Descripcion[[1]], width = "100%"),
-            textInput(ns("edit_ruta"),   "Ruta",        value = sel$fila$RutaScript[[1]], width = "100%"),
-            footer = tagList(
-              modalButton("Cancelar"),
-              racafeShiny::Boton(ns("guardar_edicion"), "Guardar", icono = "save", color_fondo = "#C0392B")
-            )
-          ),
-          class = "subventana3"
-        ))
-      } else if (sel$col == "Eliminar") {
-        showModal(htmltools::tagAppendAttributes(
-          modalDialog(
-            title = "¿Eliminar registro?",
-            tags$p(sel$fila$Titulo[[1]]),
-            tags$p(style = "color:#6c757d;font-size:0.85em;margin-bottom:0;",
-                   "Esta acción no se puede deshacer."),
-            footer = tagList(
-              modalButton("Cancelar"),
-              racafeShiny::Boton(ns("confirmar_eliminar"), "Sí, eliminar", icono = "trash", color_fondo = "#dc3545")
-            )
-          ),
-          class = "aviso"
-        ))
-      }
+
+    # Acciones de tabla ----
+    .seleccionar_fila <- function(ruta) {
+      req(is.character(ruta), length(ruta) == 1L)
+      fila <- dplyr::filter(df_apps(), RutaScript == ruta)
+      req(nrow(fila) == 1L)
+      .fila_accion(fila)
+      fila
+    }
+
+    observeEvent(input$editar_fila, {
+      fila <- .seleccionar_fila(input$editar_fila)
+      showModal(racafeForms::racafeModal(
+        racafeForms::racafeInputText("edit_titulo", "Título", value = fila$Titulo[[1]], ns = ns),
+        racafeForms::racafeInputText("edit_desc", "Descripción", value = fila$Descripcion[[1]],
+                                     required = TRUE, ns = ns),
+        racafeForms::racafeInputText("edit_ruta", "Ruta", value = fila$RutaScript[[1]], required = TRUE, ns = ns),
+        title = "Editar registro",
+        footer = racafeForms::racafeModalFooter(
+          modalButton("Cancelar"),
+          racafeForms::racafeButtonSave("guardar_edicion", "Guardar", ns = ns)
+        )
+      ))
     })
-    
+
+    observeEvent(input$eliminar_fila, {
+      fila <- .seleccionar_fila(input$eliminar_fila)
+      showModal(racafeForms::racafeModal(
+        tags$p(fila$Titulo[[1]]),
+        tags$p("Esta acción no se puede deshacer."),
+        title = "¿Eliminar registro?",
+        size = "aviso",
+        footer = racafeForms::racafeModalFooter(
+          modalButton("Cancelar"),
+          racafeForms::racafeButtonDelete("confirmar_eliminar", "Sí, eliminar", ns = ns)
+        )
+      ))
+    })
+
     observeEvent(input$guardar_edicion, {
       fila <- .fila_accion(); req(fila)
       nuevo_titulo <- stringr::str_squish(input$edit_titulo %||% "")

@@ -5,7 +5,7 @@ ControlUI <- function(id) {
     fluidRow(
       bs4Card(title = "Actualización de Aplicaciones", status = "white", solidHeader = TRUE,
               width = 12,
-              racafeModulos::TablaReactable2UI(ns("tbl_ejecucion"))
+              racafeModulos::TablaVancouverUI(ns("tbl_ejecucion"))
       )
     )
   )
@@ -48,23 +48,7 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
         df$UltimaActualizacion <- rep(NA_character_, nrow(df))
       }
       
-      df$Link <- ifelse(
-        is.na(df$Link) | !nzchar(df$Link), "\u2014",
-        paste0('<a href="', df$Link, '" target="_blank" rel="noopener">',
-               htmltools::htmlEscape(df$Titulo), '</a>')
-      )
-      df$Actualizar <- paste0(
-        '<button onclick="Shiny.setInputValue(\'', ns("actualizar_fila"), '\',\'',
-        df$guid, '\',{priority:\'event\'});" class="btn btn-sm" ',
-        'style="background:#C0392B;color:white;border:none;white-space:nowrap;">',
-        '<i class="fas fa-arrows-rotate"></i> Actualizar</button>'
-      )
-      df$Verificar <- paste0(
-        '<button onclick="Shiny.setInputValue(\'', ns("verificar_fila"), '\',\'',
-        df$guid, '\',{priority:\'event\'});" class="btn btn-sm" ',
-        'style="background:#6C757D;color:white;border:none;white-space:nowrap;">',
-        '<i class="fas fa-check"></i> Verificar</button>'
-      )
+      df$Acciones <- rep("", nrow(df))
       df
     })
     
@@ -129,17 +113,15 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       fila     <- dplyr::filter(df_ejecucion(), guid == guid_sel)
       req(nrow(fila) > 0)
       .accion_pendiente(list(tipo = "actualizar", guid = guid_sel, fila = fila))
-      showModal(htmltools::tagAppendAttributes(
-        modalDialog(
-          title = "¿Actualizar esta app?",
-          tags$p(fila$Titulo[1]),
-          footer = tagList(
-            modalButton("Cancelar"),
-            racafeShiny::Boton(ns("confirmar_accion"), "Sí, actualizar",
-                               icono = "arrows-rotate", color_fondo = "#C0392B")
-          )
-        ),
-        class = "aviso"
+      showModal(racafeForms::racafeModal(
+        tags$p(fila$Titulo[1]),
+        title = "¿Actualizar esta app?",
+        size = "aviso",
+        footer = racafeForms::racafeModalFooter(
+          modalButton("Cancelar"),
+          racafeForms::racafeButton("confirmar_accion", "Sí, actualizar", icon = "arrows-rotate",
+                                    variant = "primary", ns = ns)
+        )
       ))
     })
     
@@ -149,17 +131,15 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       fila     <- dplyr::filter(df_ejecucion(), guid == guid_sel)
       req(nrow(fila) > 0)
       .accion_pendiente(list(tipo = "verificar", guid = guid_sel, fila = fila))
-      showModal(htmltools::tagAppendAttributes(
-        modalDialog(
-          title = "¿Verificar esta app?",
-          tags$p(fila$Titulo[1]),
-          footer = tagList(
-            modalButton("Cancelar"),
-            racafeShiny::Boton(ns("confirmar_accion"), "Sí, verificar",
-                               icono = "check", color_fondo = "#6C757D")
-          )
-        ),
-        class = "aviso"
+      showModal(racafeForms::racafeModal(
+        tags$p(fila$Titulo[1]),
+        title = "¿Verificar esta app?",
+        size = "aviso",
+        footer = racafeForms::racafeModalFooter(
+          modalButton("Cancelar"),
+          racafeForms::racafeButton("confirmar_accion", "Sí, verificar", icon = "check",
+                                    variant = "secondary", ns = ns)
+        )
       ))
     })
     
@@ -214,25 +194,25 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       }
     })
     
-    # Tabla reactable ----
-    racafeModulos::TablaReactable2(
-      id             = "tbl_ejecucion",
-      data           = df_ejecucion,
-      titulo         = "Aplicaciones Registradas",
-      id_col         = "guid",
-      modo_seleccion = "ninguno",
-      searchable     = TRUE,
-      sortable       = FALSE,
-      page_size      = 15L,
-      columnas       = c("Titulo", "Descripcion", "Link", "UltimaActualizacion", "Verificar", "Actualizar"),
-      col_specs      = list(
-        Titulo              = reactable::colDef(name = "Título"),
-        Descripcion         = reactable::colDef(name = "Descripción"),
-        Link                = reactable::colDef(name = "Link", html = TRUE, width = 200),
-        UltimaActualizacion = reactable::colDef(name = "Última Actualización", width = 160),
-        Verificar           = reactable::colDef(name = "", html = TRUE, width = 130),
-        Actualizar          = reactable::colDef(name = "", html = TRUE, width = 130)
-      )
+    # Tabla Vancouver ----
+    racafeModulos::TablaVancouverServer(
+      id = "tbl_ejecucion",
+      data = df_ejecucion,
+      columnas = c("Titulo", "Descripcion", "Link", "UltimaActualizacion", "Acciones"),
+      col_labels = list(Titulo = "Título", Descripcion = "Descripción", Link = "Enlace",
+                        UltimaActualizacion = "Última actualización"),
+      col_specs = list(
+        Link = list(cell = function(url, i) .enlace_app(url, df_ejecucion()$Titulo[[i]])),
+        Acciones = list(cell = function(valor, i) {
+          guid <- df_ejecucion()$guid[[i]]
+          racafeForms::racafeActionBar(left = tagList(
+            .boton_fila(ns("verificar_fila"), guid, "Verificar", "check"),
+            .boton_fila(ns("actualizar_fila"), guid, "Actualizar", "arrows-rotate", "primary")
+          ))
+        })
+      ),
+      sortable = FALSE,
+      nombre_archivo = "control_aplicaciones"
     )
   })
 }
