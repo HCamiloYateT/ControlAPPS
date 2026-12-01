@@ -71,7 +71,12 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
     # Actualizar app ----
     .actualizar_app <- function(fila) {
       ruta <- fila$RutaScript[1]
-      cmd  <- if (tolower(tools::file_ext(ruta)) == "py") "python3" else "Rscript"
+      # El servicio puede indicar la ruta al ejecutable del entorno compartido.
+      cmd <- if (tolower(tools::file_ext(ruta)) == "py") {
+        Sys.getenv("CONTROLAPPS_PYTHON", unset = "python3")
+      } else {
+        "Rscript"
+      }
       p <- tryCatch(
         processx::process$new(cmd, args = ruta, stdout = "|", stderr = "|", cleanup = TRUE),
         error = function(e) {

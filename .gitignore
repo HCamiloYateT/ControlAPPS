@@ -1,6 +1,8 @@
 .Rhistory
 .RData
 .Rproj.user/
+.venv/
+venv/
 __pycache__/
 *.py[cod]
 *.bak
