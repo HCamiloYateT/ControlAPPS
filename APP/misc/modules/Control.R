@@ -5,7 +5,7 @@ ControlUI <- function(id) {
     fluidRow(
       bs4Card(title = "Actualización de Aplicaciones", status = "white", solidHeader = TRUE,
               width = 12,
-              racafeModulos::TablaVancouverUI(ns("tbl_ejecucion"))
+              tags$div(class = "controlapps-vancouver", racafeModulos::TablaVancouverUI(ns("tbl_ejecucion")))
       )
     )
   )
@@ -42,7 +42,7 @@ Control <- function(id, grp, content_r, trigger_apps, trigger_content) {
       if (!is.null(content)) {
         idx <- dplyr::select(content, guid, last_deployed_time)
         df  <- dplyr::left_join(df, idx, by = "guid")
-        df$UltimaActualizacion <- str_to_sentence(format(df$last_deployed_time, "%A, %d de %B del %Y - %I:%M %p"))
+        df$UltimaActualizacion <- .fecha_actualizacion(df$last_deployed_time)
         df$last_deployed_time  <- NULL
       } else {
         df$UltimaActualizacion <- rep(NA_character_, nrow(df))
