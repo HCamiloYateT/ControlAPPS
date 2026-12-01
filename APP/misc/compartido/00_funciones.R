@@ -38,13 +38,13 @@ EliminarDatos <- function(tabla, llaves, bd = Sys.getenv("DB_NAME")) {
 }
 
 .boton_fila <- function(id, valor, etiqueta, icono, variante = "secondary", solo_icono = FALSE) {
-  evento <- paste0("Shiny.setInputValue(", jsonlite::toJSON(id, auto_unbox = TRUE), ",",
-                   jsonlite::toJSON(valor, auto_unbox = TRUE), ",{priority:'event'});")
   boton <- racafeForms::racafeButton(id, if (!solo_icono) etiqueta, icon = icono, variant = variante,
                                      size = "xs", title = etiqueta)
   boton <- htmltools::tagAppendAttributes(boton, `aria-label` = etiqueta)
   # El evento transmite la clave de la fila y evita IDs duplicados en la tabla.
-  htmltools::tagQuery(boton)$removeAttrs("id")$removeClass("action-button")$addAttrs(onclick = evento)$allTags()
+  htmltools::tagQuery(boton)$removeAttrs("id")$removeClass("action-button")$
+    addAttrs(`data-racafe-row-input` = id, `data-racafe-row-value` = jsonlite::toJSON(valor, auto_unbox = TRUE))$
+    allTags()
 }
 
 # Validación de scripts ----

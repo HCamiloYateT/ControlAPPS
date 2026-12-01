@@ -4,10 +4,9 @@ header <- bs4DashNavbar(status = "white", border = FALSE, sidebarIcon = icon("ba
                                                image = "https://raw.githubusercontent.com/HCamiloYateT/Compartido/refs/heads/main/img/logo2.png"),
                         controlbarIcon = icon("gears"),
                         leftUi = tagList(
-                          tags$li(class = "dropdown",
-                                  style = "display:flex;align-items:center; gap:8px;padding:8px 12px;cursor:default;",
+                          tags$li(class = "dropdown controlapps-sesion",
                                   tags$span(uiOutput("user")),
-                                  tags$span(style = "color:#ddd;font-size:0.85rem;", "|"),
+                                  tags$span(class = "controlapps-sesion-separador", "|"),
                                   tags$span(uiOutput("group"))
                                   )
                           )
