@@ -39,3 +39,7 @@
   flex-wrap: nowrap;
   overflow: visible;
 }
+
+.controlapps-registro-tabla {
+  margin-top: 10px;
+}

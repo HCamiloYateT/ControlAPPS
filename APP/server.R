@@ -16,12 +16,10 @@ function(input, output, session) {
   .trigger_content <- reactiveVal(0L)
   content_r <- reactive({
     .trigger_content()
-    if (is.null(conexion_connect)) return(NULL)
-    tryCatch(connectapi::get_content(conexion_connect), error = function(e) NULL)
+    .consultar_posit(conexion_connect, connectapi::get_content, "el catálogo de aplicaciones")
   })
   groups_r <- reactive({
-    if (is.null(conexion_connect)) return(NULL)
-    tryCatch(connectapi::get_groups(conexion_connect), error = function(e) NULL)
+    .consultar_posit(conexion_connect, connectapi::get_groups, "el catálogo de grupos")
   })
   
   # CONTROLAPPS

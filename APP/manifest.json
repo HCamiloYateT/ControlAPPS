@@ -4208,25 +4208,37 @@
       "checksum": "dec887654acb2c87d3c3e11b13d02a2e"
     },
     "global.R": {
-      "checksum": "d044fb485f733a33a898067e5e087818"
+      "checksum": "a5b26b250bd449c90c2543bc4defc3c7"
     },
-    "misc/factores.R": {
-      "checksum": "68b329da9893e34099c7d8ad5cb9c940"
+    "misc/compartido/00_funciones.R": {
+      "checksum": "040bc69ace1f5e036b92a40f605b434d"
     },
-    "misc/functions.R": {
-      "checksum": "158634c7ed6c15dd3c2e59cb93c52abe"
+    "misc/config/00_constantes.R": {
+      "checksum": "c76b252ccde1608b249c489a6974a707"
     },
-    "misc/modules/Control.R": {
-      "checksum": "c337647bcdc9aef6f9238d250299ea26"
+    "misc/config/00_funciones.R": {
+      "checksum": "4f448870b46c5af2d550d19403ac18f9"
     },
-    "misc/modules/Registro.R": {
-      "checksum": "f16c0e468f70dcedb4f13c8a1c809ebc"
+    "misc/modules/01_registro/00_constantes.R": {
+      "checksum": "f5736949c8cf50646f0a8cdc33cb6a06"
     },
-    "misc/parametros.R": {
-      "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+    "misc/modules/01_registro/00_funciones.R": {
+      "checksum": "2a9724ebb2e02a1151b9748fdf74d055"
+    },
+    "misc/modules/01_registro/01_modulo.R": {
+      "checksum": "8f6f94119d2644fe67984b0b9ee94a7c"
+    },
+    "misc/modules/02_control/00_constantes.R": {
+      "checksum": "456a05f05c24b75f830ed114f0857ec2"
+    },
+    "misc/modules/02_control/00_funciones.R": {
+      "checksum": "64a4f62321792dcd5995f1742162c95f"
+    },
+    "misc/modules/02_control/02_modulo.R": {
+      "checksum": "6ac6d2390ac968af5f5d06a158877296"
     },
     "misc/ui/body.R": {
-      "checksum": "c76715e6d57f31d57d0841f2b37a4dda"
+      "checksum": "6df4ba8f1d11e524d533cd0c9b132b26"
     },
     "misc/ui/controlbar.R": {
       "checksum": "a002318ddcae2057f9592be6db3e928a"
@@ -4241,16 +4253,16 @@
       "checksum": "aafe57e8c0507273c754fcfb0f3a3e90"
     },
     "misc/ui/sidebar.R": {
-      "checksum": "30ed6e9ea5ad064370bd921ba4210901"
-    },
-    "misc/values.R": {
-      "checksum": "56c4c69e5e060773ef004e2ca21e841c"
+      "checksum": "bc3e43a70b7de1870c94926739beb5a9"
     },
     "server.R": {
-      "checksum": "8a35b0cba9f24495ea4acfecef44ce8d"
+      "checksum": "7859625036b4b63af4c4cdaaf2fb86ea"
     },
     "ui.R": {
       "checksum": "9d5dd55d21c1f71dbc6e879216190e96"
+    },
+    "www/tabla-vancouver.css": {
+      "checksum": "03769df3776227ab19c02a6a904d9047"
     }
   },
   "users": null

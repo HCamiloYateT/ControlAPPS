@@ -74,37 +74,6 @@ racafeCore::Loadpkg(c("shiny", "bs4Dash", "shinyBS", "shinyjs",
                       "shinyWidgets", "tidyverse", "gt",  "scales", "plotly",  "rlang",
                       "waiter", "glue", "lubridate", "stringr", "purrr"))
 
-# Constantes ----
-tit_app  <- "Control de Aplicaciones"
-badge_estado <- "prototipo"      # prototipo | pruebas | staging | produccion | demo | mantenimiento | ninguno
-
-GRUPO_ADMIN         <- "ANALÍTICA"
-URL_CONNECT_INTERNA <- "http://172.16.19.39:3939"
-URL_CONNECT_PUBLICA <- "https://analitica.racafe.com"
-
-ID_MOD_REGISTRO <- "registro"
-ID_MOD_CONTROL  <- "control"
-
-# Conexion a Posit Connect ----
-conexion_connect <- tryCatch(
-  connectapi::connect(
-    server  = Sys.getenv("CONNECT_SERVER"),
-    api_key = Sys.getenv("CONNECT_HCYT_KEY")
-  ),
-  error = function(e) {
-    message(sprintf("[WARN] No se pudo conectar a Posit Connect: %s", e$message))
-    NULL
-  }
-)
-# Funciones ----
-# Valida que la ruta de un script exista y tenga extension .R o .py
-validar_ruta_script <- function(ruta) {
-  if (!nzchar(ruta))                      return("La ruta del script es obligatoria.")
-  if (!grepl("\\.(R|r|py)$", ruta))      return("El script debe tener extensión .R o .py.")
-  if (!file.exists(ruta))                 return(paste0("El archivo no existe: ", ruta))
-  NULL
-}
-
 # Datos ----
 if (file.exists("data/data.RData")) {
   tryCatch(
@@ -118,59 +87,13 @@ if (file.exists("data/data.RData")) {
   if (verbose) message("[INFO] data/data.RData no encontrado. App inicia sin datos precargados.")
 }
 
-# Sources ----
-load_modules <- function(path = "misc", verbose = FALSE, progress = TRUE) {
-  if (!requireNamespace("stringr", quietly = TRUE)) stop("[load_modules] stringr no disponible.")
-  if (!requireNamespace("purrr",   quietly = TRUE)) stop("[load_modules] purrr no disponible.")
-  
-  files <- list.files(path, pattern = "\\.R$", recursive = TRUE, full.names = TRUE)
-  files <- unique(normalizePath(files, winslash = "/", mustWork = TRUE))
-  files <- files[!grepl("/global\\.R$", files, ignore.case = TRUE)]
-  
-  if (length(files) == 0L) {
-    message(sprintf("[WARN] No se encontraron archivos .R en '%s'", path))
-    return(invisible(list(ok = 0L, fallidos = character(0), errores = list())))
+# Carga de scripts ----
+for (.carpeta in c("config", "compartido", "modules", "ui")) {
+  .carga <- racafeCore::load_modules(path = file.path("misc", .carpeta), verbose = verbose)
+  if (length(.carga$fallidos)) {
+    stop(paste("No se pudieron cargar:", paste(.carga$fallidos, collapse = ", ")), call. = FALSE)
   }
-  
-  depth <- stringr::str_count(files, "/")
-  files <- files[order(depth, files)]
-  n_total <- length(files)
-  
-  if (verbose) purrr::walk(files, ~ message(sprintf("  [depth=%d] %s", stringr::str_count(.x, "/"), .x)))
-  
-  use_pb <- progress && !verbose && n_total > 0L
-  pb <- if (use_pb) txtProgressBar(min = 0L, max = n_total, style = 3, width = 60, char = "=") else NULL
-  
-  pendientes <- files; errores <- list(); cargados <- character(0); pasada <- 1L; n_procesado <- 0L
-  
-  while (length(pendientes) > 0L) {
-    fallidos_pasada <- character(0)
-    for (f in pendientes) {
-      res <- tryCatch({ sys.source(f, envir = globalenv()); "ok" }, error = function(e) e$message)
-      if (identical(res, "ok")) {
-        cargados    <- c(cargados, f)
-        n_procesado <- n_procesado + 1L
-        if (use_pb) setTxtProgressBar(pb, n_procesado) else message(sprintf("  [OK] %s", f))
-      } else {
-        fallidos_pasada <- c(fallidos_pasada, f)
-        errores[[f]]    <- res
-      }
-    }
-    if (length(fallidos_pasada) == length(pendientes)) {
-      if (use_pb) { close(pb); use_pb <- FALSE; cat("\n") }
-      message(sprintf("\n[ERROR] Pasada %d sin progreso. Archivos irresolubles:", pasada))
-      purrr::walk(fallidos_pasada, ~ message(sprintf("  [FAIL] %s\n         -> %s", .x, errores[[.x]])))
-      break
-    }
-    if (verbose && length(fallidos_pasada) > 0L)
-      message(sprintf("[RETRY] Pasada %d: reintentando %d archivo(s)", pasada, length(fallidos_pasada)))
-    pendientes <- fallidos_pasada
-    pasada     <- pasada + 1L
-  }
-  
-  if (use_pb) { close(pb); cat("\n") }
-  message(sprintf("[DONE] Modulos: %d cargados | %d fallidos de %d totales",
-                  length(cargados), length(errores), n_total))
-  invisible(list(ok = length(cargados), fallidos = names(errores), errores = errores))
 }
-load_modules(verbose = verbose)
+rm(.carpeta, .carga)
+
+conexion_connect <- .conectar_posit()
