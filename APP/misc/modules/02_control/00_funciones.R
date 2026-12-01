@@ -33,3 +33,49 @@
   rutas <- .rutas_registradas(registros$RutaScript)
   !is.na(rutas[filas]) && sum(rutas == rutas[filas], na.rm = TRUE) == 1L
 }
+
+# Duración de la última actualización confirmada desde ControlAPPS ----
+.formato_duracion <- function(segundos) {
+  minutos <- segundos %/% 60
+  resto <- segundos %% 60
+  ifelse(is.na(segundos), NA_character_,
+         sprintf("%d %s y %d %s", minutos, ifelse(minutos == 1, "minuto", "minutos"),
+                 resto, ifelse(resto == 1, "segundo", "segundos")))
+}
+
+.guardar_duracion <- function(directorio, guid, segundos) {
+  if (!grepl("^[[:alnum:]-]+$", guid)) return(FALSE)
+  tryCatch({
+    if (!dir.exists(directorio)) dir.create(directorio, recursive = TRUE, mode = "0700", showWarnings = FALSE)
+    temporal <- tempfile(tmpdir = directorio)
+    on.exit(unlink(temporal), add = TRUE)
+    saveRDS(segundos, temporal)
+    file.rename(temporal, file.path(directorio, paste0(guid, ".rds")))
+  }, error = function(e) {
+    message("[WARN] No se pudo guardar la duración de actualización: ", conditionMessage(e))
+    FALSE
+  })
+}
+
+.leer_duraciones <- function(archivos) {
+  segundos <- vapply(archivos, function(archivo) {
+    valor <- tryCatch(readRDS(archivo), error = function(e) NA_real_)
+    if (is.numeric(valor) && length(valor) == 1L && is.finite(valor) && valor >= 0) valor else NA_real_
+  }, numeric(1), USE.NAMES = FALSE)
+  stats::setNames(segundos, tools::file_path_sans_ext(basename(archivos)))
+}
+
+.detalle_dataprep <- function(stderr, status) {
+  lineas <- trimws(strsplit(stderr, "\n", fixed = TRUE)[[1L]])
+  lineas <- lineas[nzchar(lineas) &
+                    !grepl("^(Execution halted|Ejecución interrumpida)[.!]?$", lineas, ignore.case = TRUE)]
+  relevantes <- grep("^(Error|Traceback)", lineas, ignore.case = TRUE)
+  if (!length(relevantes)) relevantes <- grep("permission denied|permiso denegado", lineas, ignore.case = TRUE)
+  if (length(relevantes)) {
+    inicio <- tail(relevantes, 1L)
+    return(paste(head(lineas[seq.int(inicio, length(lineas))], 3L), collapse = " "))
+  }
+  if (length(lineas)) return(tail(lineas, 1L))
+  if (length(status) != 1L || is.na(status)) return("El proceso terminó sin devolver un código de salida.")
+  sprintf("El proceso terminó con código %s. El DataPrep no dejó un diagnóstico en stderr.", status)
+}

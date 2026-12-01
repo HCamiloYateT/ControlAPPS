@@ -4232,10 +4232,10 @@
       "checksum": "456a05f05c24b75f830ed114f0857ec2"
     },
     "misc/modules/02_control/00_funciones.R": {
-      "checksum": "1ad6b129ea8e64e9d129877e2a508716"
+      "checksum": "17ac49c697d0a92a2356880b31c6fae5"
     },
     "misc/modules/02_control/02_modulo.R": {
-      "checksum": "c9288134fb5f7ad61270d5f4a9631641"
+      "checksum": "b7331cac8185e698aa0e79097991f029"
     },
     "misc/ui/body.R": {
       "checksum": "55937defdf7b913a3b670db74387f648"
@@ -4250,7 +4250,7 @@
       "checksum": "2c8bb1c125ee0546761009ac195abd89"
     },
     "misc/ui/preloader.R": {
-      "checksum": "aafe57e8c0507273c754fcfb0f3a3e90"
+      "checksum": "3955db60f40c0ab1f6ac01cc304bdd94"
     },
     "misc/ui/sidebar.R": {
       "checksum": "bc3e43a70b7de1870c94926739beb5a9"
