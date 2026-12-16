@@ -136,8 +136,7 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
         Titulo = list(cell = function(titulo, i) .enlace_app(df_apps()$Link[[i]], titulo, sin_enlace = titulo)),
         Area = list(cell = function(valor) {
           if (is.na(valor)) return("—")
-          areas <- trimws(strsplit(valor, ",", fixed = TRUE)[[1]])
-          tagList(lapply(areas[nzchar(areas)], function(area) {
+          tagList(lapply(.separar_areas(valor), function(area) {
             tags$span(class = "badge badge-light border controlapps-area", area)
           }))
         }),
@@ -164,11 +163,16 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
 
     observeEvent(input$editar_fila, {
       fila <- .seleccionar_fila(input$editar_fila)
+      areas_actuales <- .separar_areas(fila$Area[[1]])
+      opciones <- unique(c(groups_r()$name, areas_actuales))
       showModal(racafeForms::racafeModal(
         racafeForms::racafeInputText("edit_titulo", "Título", value = fila$Titulo[[1]], ns = ns),
         racafeForms::racafeInputText("edit_desc", "Descripción", value = fila$Descripcion[[1]],
                                      required = TRUE, ns = ns),
         racafeForms::racafeInputText("edit_ruta", "Ruta", value = fila$RutaScript[[1]], required = TRUE, ns = ns),
+        racafeForms::racafeInputSelect("edit_area", "Área", choices = opciones, selected = areas_actuales,
+                                      multiple = TRUE, empty_label = "Seleccione un área…",
+                                      required = TRUE, ns = ns),
         title = "Editar registro",
         footer = racafeForms::racafeModalFooter(
           modalButton("Cancelar"),
@@ -199,6 +203,12 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
       if (!nzchar(nuevo_desc) || !nzchar(nueva_ruta)) {
         showNotification("Descripción y ruta son obligatorios.", type = "error"); return()
       }
+      areas <- unique(input$edit_area %||% character())
+      opciones <- c(groups_r()$name, .separar_areas(fila$Area[[1]]))
+      if (!length(areas) || anyNA(areas) || any(!nzchar(trimws(areas))) || !all(areas %in% opciones)) {
+        showNotification("Seleccione al menos un área válida.", type = "error")
+        return()
+      }
       error_ruta <- validar_ruta_script(nueva_ruta)
       if (!is.null(error_ruta)) {
         showNotification(error_ruta, type = "error"); return()
@@ -216,7 +226,7 @@ Registro <- function(id, content_r, groups_r, trigger_apps) {
         Link        = fila$Link[[1]],
         RutaScript  = nueva_ruta,
         Descripcion = nuevo_desc,
-        Area        = fila$Area[[1]]
+        Area        = paste(areas, collapse = ", ")
       )
       ReemplazarDatos(df_editado, "CONTROLAPPS", llaves = list(RutaScript = fila$RutaScript[[1]]))
       trigger_apps(trigger_apps() + 1L)

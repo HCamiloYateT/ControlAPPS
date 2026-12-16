@@ -4220,10 +4220,10 @@
       "checksum": "f5736949c8cf50646f0a8cdc33cb6a06"
     },
     "misc/modules/01_registro/00_funciones.R": {
-      "checksum": "1baf44c9f341f773fb370e07ca7ba153"
+      "checksum": "008442f39a1f8a35cef1b1f770a66514"
     },
     "misc/modules/01_registro/01_modulo.R": {
-      "checksum": "485d20f531aeb1740297bcd40b2212f1"
+      "checksum": "70596262c82a24bd2addc4818d5824aa"
     },
     "misc/modules/02_control/00_constantes.R": {
       "checksum": "07f93df3657bdcb3e672136b0a6ebe5c"
